@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>smoke-runner</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap"></div>
+      <header id="topbar">
+        <div class="brand">test</div>
+        <div class="stat"><span>第</span><b id="stat-day">1</b><span>天</span><span id="stat-hour" class="sub">06:00</span></div>
+        <div class="stat"><span>余额</span><b id="stat-money">0</b><span class="sub">元</span></div>
+        <div class="stat" id="stat-typhoon-wrap" hidden><span>台风</span><b id="stat-typhoon">-</b></div>
+        <nav id="tabs">
+          <button data-page="site" class="tab">选址</button>
+          <button data-page="build" class="tab">搭建</button>
+          <button data-page="live" class="tab">海况</button>
+          <button data-page="settle" class="tab">结算</button>
+        </nav>
+        <div id="time-ctl">
+          <button id="btn-pause">▶</button>
+          <button data-speed="1" class="spd on">1x</button>
+          <button data-speed="2" class="spd">2x</button>
+          <button data-speed="4" class="spd">4x</button>
+          <button id="btn-save">存档</button>
+        </div>
+      </header>
+      <aside id="panel"></aside>
+      <section id="logbox">
+        <div class="log-head">日志 <button id="btn-clear-log">清空</button></div>
+        <div id="logs"></div>
+      </section>
+      <div id="tooltip" hidden></div>
+      <div id="modal-mask" hidden><div id="modal"></div></div>
+      <div id="intro" style="display:none">
+        <button id="btn-new">新开一局</button>
+        <button id="btn-continue" hidden>读档</button>
+      </div>
+    </div>
+    <pre id="result" style="position:fixed;top:0;right:0;z-index:99;background:#fff;color:#000">pending</pre>
+    <script>
+      window.__bootErrors = [];
+      window.addEventListener('error', (e) => window.__bootErrors.push('error: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')));
+      window.addEventListener('unhandledrejection', (e) => window.__bootErrors.push('rejection: ' + String(e.reason)));
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module">
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(600);
+      try {
+        if (typeof window.__smoke !== 'function') {
+          document.getElementById('result').textContent = 'SMOKE_JSON:' + JSON.stringify({
+            errors: ['__smoke 未挂载;启动错误: ' + window.__bootErrors.join(' | ')],
+            steps: []
+          });
+        } else {
+          const r = await window.__smoke();
+          if (window.__bootErrors.length) r.errors.push(...window.__bootErrors);
+          document.getElementById('result').textContent = 'SMOKE_JSON:' + JSON.stringify(r);
+        }
+      } catch (e) {
+        document.getElementById('result').textContent =
+          'SMOKE_JSON:' + JSON.stringify({ errors: [String(e), ...window.__bootErrors], steps: [] });
+      }
+    </script>
+  </body>
+</html>

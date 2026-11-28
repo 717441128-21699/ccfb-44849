@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>shot-runner</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap"></div>
+      <header id="topbar">
+        <div class="brand">🦪 海湾蚝排</div>
+        <div class="stat"><span>第</span><b id="stat-day">1</b><span>天</span><span id="stat-hour" class="sub">06:00</span></div>
+        <div class="stat"><span>余额</span><b id="stat-money">0</b><span class="sub">元</span></div>
+        <div class="stat" id="stat-typhoon-wrap" hidden><span>台风</span><b id="stat-typhoon">-</b></div>
+        <nav id="tabs">
+          <button data-page="site" class="tab">海湾选址</button>
+          <button data-page="build" class="tab">蚝排搭建</button>
+          <button data-page="live" class="tab">海况实况</button>
+          <button data-page="settle" class="tab">收成结算</button>
+        </nav>
+        <div id="time-ctl">
+          <button id="btn-pause">▶ 开始</button>
+          <button data-speed="1" class="spd on">1x</button>
+          <button data-speed="2" class="spd">2x</button>
+          <button data-speed="4" class="spd">4x</button>
+          <button id="btn-save">存档</button>
+        </div>
+      </header>
+      <aside id="panel"></aside>
+      <section id="logbox">
+        <div class="log-head">事件日志 <button id="btn-clear-log">清空</button></div>
+        <div id="logs"></div>
+      </section>
+      <div id="tooltip" hidden></div>
+      <div id="modal-mask" hidden><div id="modal"></div></div>
+      <div id="intro" style="display:none">
+        <button id="btn-new">新开一局</button>
+        <button id="btn-continue" hidden>读档</button>
+      </div>
+    </div>
+    <pre id="result" style="position:fixed;top:0;right:0;z-index:99;background:#fff;color:#000">pending</pre>
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module">
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      await sleep(400);
+      try {
+        const engine = window.__engine;
+        const app = window.__app;
+        const mode = new URLSearchParams(location.search).get('mode') || 'overview';
+        app.renderPanel();
+        await sleep(50);
+        document.querySelector('[data-bay="outer"]').click();
+        await sleep(600);
+
+        // 玩家建两张排,一张满载一张超载,制造视觉差异
+        let placed = 0;
+        for (let row = 2; row < engine.bay.rows && placed < 2; row++) {
+          for (let col = 2; col < engine.bay.cols && placed < 2; col++) {
+            if (engine.canBuild(col, row).ok && engine.buildRaft(col, row, placed === 0 ? 'steel' : 'hemp')) {
+              const r = engine.state.rafts.filter((x) => x.owner === 'player').pop();
+              for (let i = 0; i < 16; i++) {
+                engine.addRopes(r.id, i, 4);
+                engine.addFloats(r.id, i, placed === 0 ? 6 : 1);
+                r.segments[i].oysterWeight = placed === 0 ? 70 : 95;
+              }
+              placed++;
+            }
+          }
+        }
+        engine.state.paused = true;
+        if (mode === 'typhoon') {
+          engine.state.nextTyphoonDay = engine.state.day + 3;
+          engine.state.day = engine.state.nextTyphoonDay - 3;
+          engine['onNewDay']?.call(engine);
+        }
+        app.markPanelDirty();
+        app.renderPanel();
+        if (mode === 'live' || mode === 'typhoon') {
+          document.querySelector('[data-page="live"]').click();
+        } else if (mode === 'build') {
+          document.querySelector('[data-page="build"]').click();
+          const mine = engine.state.rafts.filter((x) => x.owner === 'player');
+          engine.state.selectedRaftId = mine[0]?.id ?? null;
+          app.markPanelDirty();
+          app.renderPanel();
+        }
+        await sleep(800);
+        document.getElementById('result').textContent = 'SHOT_READY';
+      } catch (e) {
+        document.getElementById('result').textContent = 'SHOT_ERROR:' + String(e);
+      }
+    </script>
+  </body>
+</html>

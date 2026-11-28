@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海湾蚝排 · 海上养殖经营</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-wrap"></div>
+
+      <header id="topbar">
+        <div class="brand">🦪 海湾蚝排</div>
+        <div class="stat"><span>第</span><b id="stat-day">1</b><span>天</span><span id="stat-hour" class="sub">06:00</span></div>
+        <div class="stat"><span>余额</span><b id="stat-money">0</b><span class="sub">元</span></div>
+        <div class="stat" id="stat-typhoon-wrap" hidden><span>台风</span><b id="stat-typhoon">-</b></div>
+        <nav id="tabs">
+          <button data-page="site" class="tab">海湾选址</button>
+          <button data-page="build" class="tab">蚝排搭建</button>
+          <button data-page="live" class="tab">海况实况</button>
+          <button data-page="settle" class="tab">收成结算</button>
+        </nav>
+        <div id="time-ctl">
+          <button id="btn-pause">▶ 开始</button>
+          <button data-speed="1" class="spd on">1x</button>
+          <button data-speed="2" class="spd">2x</button>
+          <button data-speed="4" class="spd">4x</button>
+          <button id="btn-save">存档</button>
+        </div>
+      </header>
+
+      <aside id="panel"></aside>
+
+      <section id="logbox">
+        <div class="log-head">事件日志 <button id="btn-clear-log">清空</button></div>
+        <div id="logs"></div>
+      </section>
+
+      <div id="tooltip" hidden></div>
+
+      <div id="modal-mask" hidden>
+        <div id="modal"></div>
+      </div>
+
+      <div id="intro">
+        <h1>海湾蚝排 · 真实受力养殖经营</h1>
+        <p>你在海湾搭浮排、挂浮球、吊绳养蚝。蚝一天天变重,浮球不够会把排压沉;台风来时锚缆按真实拉力一根根断,断了就随流漂走,撞上别家的排还要赔钱。</p>
+        <ul>
+          <li>🌊 水流越急饵料越多蚝越快,但排搭太密会互相挡流</li>
+          <li>🎈 重量超过浮球浮力那段排下沉,绳头触底蚝全死</li>
+          <li>🌀 台风只给路径锥,真实登陆路线开盲盒——加固还是提前收?</li>
+        </ul>
+        <div class="intro-btns">
+          <button id="btn-new" class="primary">新开一局</button>
+          <button id="btn-continue" hidden>读取存档</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
